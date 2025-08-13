@@ -218,6 +218,7 @@ def user_management():
     users = User.query.all()
     return render_template('user_management.html', users=users)
 
+# delete user
 @app.route('/admin/delete_user/<int:user_id>', methods=['POST', 'GET'])
 @login_required
 def delete_user(user_id):
