@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flask File Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+</head>
+<body class="p-4">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="mb-4">📂 Flask File Manager</h2>
+            <div>
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('user_management') }}" class="btn btn-warning btn-sm">Manage Users</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Logout</a>
+            </div>
+        </div>
+
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if parent and not search_query %}
+        <a href="/{{ parent }}" class="btn btn-secondary btn-sm mb-3">⬅ Back</a>
+    {% endif %}
+
+    <!-- Search Form -->
+    <form method="GET" class="mb-3 d-flex">
+        <input type="text" name="search" placeholder="Search..." value="{{ search_query }}" class="form-control me-2">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+    </form>
+
+    {% if not search_query %}
+    <!-- Upload Form -->
+    <form method="POST" enctype="multipart/form-data" class="mb-3">
+        <div class="input-group">
+            <input type="file" name="file" class="form-control" required>
+            <button type="submit" name="upload" value="1" class="btn btn-primary">Upload</button>
+        </div>
+    </form>
+    {% endif %}
+
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th style="width: 200px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in files %}
+            <tr>
+                <td>
+                    {% if f.is_dir %}
+                        📁 <a href="/{{ f.path }}">{{ f.name }}/</a>
+                    {% else %}
+                        📄 <a href="/{{ f.path }}">{{ f.name }}</a>
+                    {% endif %}
+                </td>
+                <td>{{ "Folder" if f.is_dir else "File" }}</td>
+                <td>
+                    {% if not search_query %}
+                    {% if current_user.role == 'admin' %}
+                    <!-- Rename -->
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="old_name" value="{{ f.name }}">
+                        <input type="text" name="new_name" placeholder="New name" class="form-control form-control-sm d-inline" style="width: 120px;">
+                        <button type="submit" name="rename" value="1" class="btn btn-warning btn-sm">Rename</button>
+                    </form>
+                    <!-- Delete -->
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="delete" value="{{ f.name }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                    {% endif %}
+                    {% else %}
+                    <span class="text-muted">Search mode</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
